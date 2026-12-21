@@ -1,6 +1,6 @@
 package com.elumea.shipsdemo.entity;
 
-import javax.persistence.*;
+import jakarta.persistence.*;
 
 @Entity
 @Table(

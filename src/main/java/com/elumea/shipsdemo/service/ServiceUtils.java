@@ -22,6 +22,8 @@ public class ServiceUtils {
   public static <T> List<T> read(Class<T> clazz, InputStream stream) throws IOException {
     CsvMapper mapper = new CsvMapper();
     mapper.enable(CsvParser.Feature.TRIM_SPACES);
+    // The CSV export has no "id" column; the database assigns it.
+    mapper.disable(CsvParser.Feature.FAIL_ON_MISSING_HEADER_COLUMNS);
     CsvSchema schema = mapper.schemaFor(clazz).withHeader().withColumnReordering(true);
     ObjectReader reader = mapper.readerFor(clazz).with(schema);
     return reader.<T>readValues(stream).readAll();
