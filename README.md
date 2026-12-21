@@ -1,7 +1,25 @@
 # ships-and-ports-api
 
+![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.5.16-6DB33F?logo=springboot&logoColor=white)
+![Hibernate](https://img.shields.io/badge/Hibernate-6.6-59666C?logo=hibernate&logoColor=white)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-4169E1?logo=postgresql&logoColor=white)
+![Maven](https://img.shields.io/badge/Maven-3.9.16-C71A36?logo=apachemaven&logoColor=white)
+![Docker](https://img.shields.io/badge/Docker-Compose-2496ED?logo=docker&logoColor=white)
+![License](https://img.shields.io/badge/License-MIT-green)
+
+---
+
+## Overview
+
 A Spring Boot REST API that imports ship port calls from CSV into PostgreSQL and answers port questions.
 For teams that need a compact, tested example of Spring Data JPA, native PostgreSQL queries and safe file uploads.
+
+| Entry point | Local URL |
+|-------------|-----------|
+| CSV upload page | <http://localhost:8090/upload> |
+| Ship REST API | <http://localhost:8090/ships> |
+| Spring Data REST | <http://localhost:8090/api> |
 
 ```console
 $ curl -F file=@ships.csv http://localhost:8090/upload
@@ -9,25 +27,81 @@ $ curl "http://localhost:8090/port/2/04.01.2016%2012:00"
 [{"id":1,"name":"Alpha","imo":1111111,"length":"120","time_started":"2016-01-04 10:00"}]
 ```
 
-## Features
+---
 
-- CSV import through an upload page (`/upload`); columns in any order, header row required.
-- Which ships were in a port at a given moment: `GET /port/{id}/{time}`.
-- Port summary for a time window — distinct ships, average, shortest and longest stay with the IMO numbers:
+## What it does
+
+- **CSV import** — through an upload page (`/upload`); columns in any order, header row required.
+- **Ships in port** — which ships were in a port at a given moment: `GET /port/{id}/{time}`.
+- **Port summary** — for a time window: distinct ships, average, shortest and longest stay with the IMO numbers:
   `GET /port/{id}/{start}/{end}` (native PostgreSQL query).
-- CRUD for ships (`GET/POST /ships`, `GET/PUT/DELETE /ships/{id}`) and the ship table through Spring Data REST
-  under `/api`.
-- Upload hardening: only plain file names; folders, `..` and absolute paths are rejected with HTTP 400.
-- Credentials only from environment variables.
+- **Ship CRUD** — `GET/POST /ships`, `GET/PUT/DELETE /ships/{id}`, and the ship table through Spring Data REST under
+  `/api`.
+- **Upload hardening** — only plain file names; folders, `..` and absolute paths are rejected with HTTP 400.
+- **No credentials in the code** — database settings come only from environment variables.
 
-## Stack
+---
 
-Java 21 · Spring Boot 3.5.16 (Spring Framework 6, Hibernate 6, Jakarta EE) · Spring Data JPA / REST · Thymeleaf ·
-Jackson CSV · PostgreSQL 17 (H2 for tests and the quick run) · Maven Wrapper 3.9.16 · JUnit 5
+## Tech Stack
 
-## Quick start
+| Layer | Technology |
+|-------|-----------|
+| Language | Java 21 |
+| Framework | Spring Boot `3.5.16` (Spring Framework 6.2.19), Spring Web, Spring Data JPA, Spring Data REST 4.5.13 |
+| Persistence | Hibernate ORM 6.6.53, PostgreSQL JDBC 42.7.11 |
+| Database | PostgreSQL 17 (Docker); H2 2.3.232 for the tests and the quick run |
+| Templates | Thymeleaf 3.1.5 (upload page) |
+| CSV | Jackson `jackson-dataformat-csv` 2.21.4 |
+| Server | Embedded Tomcat 10.1.55, port 8090 |
+| Build | Maven Wrapper (Maven 3.9.16) |
+| Test tooling | JUnit 5.12 via `spring-boot-starter-test` |
 
-Needs a Java 21 **JDK** (`javac` on the path or `JAVA_HOME` set). Maven is downloaded by `./mvnw`.
+---
+
+## Architecture
+
+```
+ships-and-ports-api/
+├── .mvn/wrapper/                       # Maven Wrapper settings (Maven 3.9.16)
+├── docker-compose.yml                  # Local PostgreSQL 17
+├── mvnw, mvnw.cmd                      # Maven Wrapper scripts
+├── pom.xml                             # Spring Boot parent 3.5.16, dependencies
+└── src/
+    ├── main/java/dev/shipsandports/
+    │   ├── Application.java            # Entry point
+    │   ├── api/                        # Ship REST resource and port queries
+    │   ├── controller/                 # Upload page, file download, port query helpers
+    │   ├── entity/                     # ShipEntity, ShipInPort query result
+    │   ├── exceptions/                 # 404 exception
+    │   ├── repository/                 # Spring Data repository with the native queries
+    │   ├── service/                    # CSV and date helpers
+    │   └── storage/                    # File storage with path checks
+    ├── main/resources/
+    │   ├── application.properties      # PostgreSQL settings from the environment
+    │   ├── application-h2.properties   # In-memory H2 profile
+    │   └── templates/                  # Upload page (Thymeleaf)
+    └── test/                           # JUnit 5 tests, H2 test profile
+```
+
+---
+
+## Requirements
+
+- Java 21 **JDK** (`javac` on the path or `JAVA_HOME` set); Maven is downloaded by `./mvnw`
+- For PostgreSQL: Docker with Docker Compose, or any PostgreSQL server
+
+---
+
+## Installation
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/genescu/ships-and-ports-api.git
+cd ships-and-ports-api
+```
+
+### 2. Start the application
 
 Without a database server (in-memory H2, data lost on restart):
 
@@ -35,7 +109,7 @@ Without a database server (in-memory H2, data lost on restart):
 ./mvnw spring-boot:run -Dspring-boot.run.profiles=h2
 ```
 
-With PostgreSQL in Docker:
+Or with PostgreSQL in Docker:
 
 ```bash
 docker compose up -d                 # PostgreSQL 17 on 127.0.0.1:5432
@@ -43,14 +117,18 @@ export DB_PASSWORD=docker            # local-dev default from docker-compose.yml
 ./mvnw spring-boot:run
 ```
 
-Then upload a CSV at <http://localhost:8090/upload>:
+### 3. Import a CSV
+
+Upload a file at <http://localhost:8090/upload>:
 
 ```csv
 name,imo,length,port_id,time_started,time_finished
 Alpha,1111111,120,2,2016-01-04 10:00,2016-01-05 08:00
 ```
 
-and query it (dates as `dd.MM.yyyy HH:mm`, `dd/MM/yyyy HH:mm` or `yyyy-MM-dd HH:mm`):
+### 4. Query it
+
+Dates as `dd.MM.yyyy HH:mm`, `dd/MM/yyyy HH:mm` or `yyyy-MM-dd HH:mm`:
 
 ```bash
 curl "http://localhost:8090/ships"
@@ -58,48 +136,55 @@ curl "http://localhost:8090/port/2/04.01.2016%2012:00"
 curl "http://localhost:8090/port/2/01.01.2016%2012:00/04.01.2017%2020:55"   # PostgreSQL only
 ```
 
-## Configuration
+### Configuration
 
 | Variable | Default |
-|---|---|
+|----------|---------|
 | `DB_URL` | `jdbc:postgresql://localhost:5432/postgres` |
 | `DB_USERNAME` | `postgres` |
 | `DB_PASSWORD` | none, must be set |
 
-The app listens on port 8090. Uploads go to `upload-dir/` (`storage.location`), emptied on every start. The
-password `docker` in `docker-compose.yml` is a local-development default only.
+Uploads go to `upload-dir/` (`storage.location`), emptied on every start.
 
-## Tests
+---
+
+## Docker Setup
+
+| Service | Image | Port | Credentials |
+|---------|-------|------|-------------|
+| `postgres` | `postgres:17` | `127.0.0.1:5432` | user `${DB_USERNAME:-postgres}`, password `${DB_PASSWORD:-docker}`, database `postgres` |
+
+Data is kept in the named volume `postgres-data`; a health check runs `pg_isready`. The password `docker` is a
+local-development default only. `docker compose down -v` removes the container and the data.
+
+---
+
+## Development Commands
+
+| Command | Purpose |
+|---------|---------|
+| `./mvnw spring-boot:run -Dspring-boot.run.profiles=h2` | Run with in-memory H2 |
+| `./mvnw spring-boot:run` | Run against PostgreSQL (`DB_*` variables) |
+| `./mvnw test` | Run the tests |
+| `./mvnw verify` | Compile, test and package `target/ships-and-ports-api-0.0.1-SNAPSHOT.jar` |
+| `java -jar target/ships-and-ports-api-0.0.1-SNAPSHOT.jar` | Run the packaged jar |
+
+---
+
+## Testing
 
 ```bash
 ./mvnw verify
 ```
 
-33 JUnit 5 tests, all passing, on in-memory H2 (no Docker needed): storage service including path-traversal
-attempts, upload and download controller, ship REST API, date and CSV helpers, the ships-in-port query.
-The PostgreSQL-only summary query is not covered by the H2 tests.
+33 JUnit 5 tests, all passing, on in-memory H2 in PostgreSQL mode (no Docker needed): storage service including
+path-traversal attempts, upload and download controller, ship REST API, date and CSV helpers, the ships-in-port
+query, and the application context.
 
-## Project structure
+The PostgreSQL-only summary query (`/port/{id}/{start}/{end}`) is not covered by the H2 tests. No static-analysis
+or style tool is configured in the build yet.
 
-```text
-src/main/java/dev/shipsandports/
-├── Application.java       entry point
-├── controller/            upload page, ship and port endpoints
-├── api/                   ship REST resource
-├── entity/                ShipEntity, ShipInPort query result
-├── repository/            Spring Data repository with the native queries
-├── service/               CSV and date helpers
-└── storage/               file storage with path checks
-src/main/resources/        application.properties, H2 profile, upload template
-src/test/                  JUnit 5 tests
-docker-compose.yml         local PostgreSQL 17
-```
-
-## Next steps
-
-- Testcontainers run of the summary query against real PostgreSQL in CI.
-- Spring Boot 4 / Spring Framework 7.
-- `java.time` instead of `SimpleDateFormat` / `Timestamp` in the CSV and date helpers.
+---
 
 ## License
 
