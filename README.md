@@ -12,7 +12,7 @@ through Spring Data REST under `/api`.
 
 ## Requirements
 
-- Java 21 (JDK, not only the runtime)
+- Java 21 JDK (a runtime alone cannot compile; point `JAVA_HOME` at a JDK if `javac` is missing)
 - No Maven installation needed: the Maven Wrapper (`./mvnw`) downloads Maven 3.9.16
 - For the PostgreSQL run: Docker with Docker Compose, or any PostgreSQL server
 
