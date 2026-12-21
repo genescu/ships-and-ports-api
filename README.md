@@ -128,7 +128,8 @@ Alpha,1111111,120,2,2016-01-04 10:00,2016-01-05 08:00
 
 ### 4. Query it
 
-Dates as `dd.MM.yyyy HH:mm`, `dd/MM/yyyy HH:mm` or `yyyy-MM-dd HH:mm`:
+Dates in the URL as `dd.MM.yyyy HH:mm` or `yyyy-MM-dd HH:mm`, with the space encoded as `%20` (a `/` date cannot be
+used: it splits the path, and Tomcat rejects an encoded `%2F` with HTTP 400):
 
 ```bash
 curl "http://localhost:8090/ships"
