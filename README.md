@@ -137,6 +137,13 @@ curl "http://localhost:8090/port/2/04.01.2016%2012:00"
 curl "http://localhost:8090/port/2/01.01.2016%2012:00/04.01.2017%2020:55"   # PostgreSQL only
 ```
 
+With three stays in port 2 — Alpha `1111111` (22 h), Bravo `2222222` (2 days), Charlie `3333333` (6 h) — the summary
+names the ships with the shortest and the longest stay:
+
+```json
+{"unique":3,"minTime":"0000-00-00 06:00:00","maxTime":"0000-00-02 00:00:00","avgTime":"0000-00-01 01:20:00","minTime_imo":3333333,"maxTime_imo":2222222}
+```
+
 ### Configuration
 
 | Variable | Default |
@@ -178,12 +185,21 @@ local-development default only. `docker compose down -v` removes the container a
 ./mvnw verify
 ```
 
-33 JUnit 5 tests, all passing, on in-memory H2 in PostgreSQL mode (no Docker needed): storage service including
+36 JUnit 5 tests. 33 run on in-memory H2 in PostgreSQL mode (no Docker needed): storage service including
 path-traversal attempts, upload and download controller, ship REST API, date and CSV helpers, the ships-in-port
 query, and the application context.
 
-The PostgreSQL-only summary query (`/port/{id}/{start}/{end}`) is not covered by the H2 tests. No static-analysis
-or style tool is configured in the build yet.
+The other 3 test the PostgreSQL-only summary query (`/port/{id}/{start}/{end}`) on a real PostgreSQL and are skipped
+unless `TEST_POSTGRES_URL` is set. Point it at a throwaway database (the tests create and drop the table `ship`):
+
+```bash
+TEST_POSTGRES_URL=jdbc:postgresql://localhost:5432/ships_test \
+TEST_POSTGRES_USERNAME=postgres TEST_POSTGRES_PASSWORD=docker ./mvnw verify
+```
+
+With the Docker setup above, create the database first:
+`docker compose exec postgres createdb -U postgres ships_test`. No static-analysis or style tool is configured in
+the build yet.
 
 ---
 
