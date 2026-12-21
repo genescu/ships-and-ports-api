@@ -82,7 +82,7 @@ The PostgreSQL-only summary query is not covered by the H2 tests.
 ## Project structure
 
 ```text
-src/main/java/.../shipsdemo/
+src/main/java/dev/shipsandports/
 ├── Application.java       entry point
 ├── controller/            upload page, ship and port endpoints
 ├── api/                   ship REST resource

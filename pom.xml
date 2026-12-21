@@ -8,10 +8,10 @@
         <version>3.5.16</version>
         <relativePath/> <!-- lookup parent from repository -->
     </parent>
-    <groupId>com.elumea</groupId>
-    <artifactId>ships-demo</artifactId>
+    <groupId>dev.shipsandports</groupId>
+    <artifactId>ships-and-ports-api</artifactId>
     <version>0.0.1-SNAPSHOT</version>
-    <name>ships-demo</name>
+    <name>ships-and-ports-api</name>
     <description>Demo project for Spring Boot with PostgreSQL</description>
 
     <properties>
