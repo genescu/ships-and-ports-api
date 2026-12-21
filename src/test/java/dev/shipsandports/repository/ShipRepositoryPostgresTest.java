@@ -90,6 +90,36 @@ class ShipRepositoryPostgresTest {
   }
 
   @Test
+  void aShipStillInPortCountsAsAShipButNotAsAStay() {
+    readmeShips();
+    ship("Echo", 5555555, 2, "2016-04-01 08:00", null); // no end time yet
+
+    ShipInPort summary =
+        controller.findShipsInPortSummary(2, "2016-01-01 12:00", "2017-01-04 20:55");
+
+    assertThat(summary.getUnique()).isEqualTo(4);
+    assertThat(summary.getMinTime_imo()).isEqualTo(3333333);
+    assertThat(summary.getMaxTime()).isEqualTo("0000-00-02 00:00:00");
+    assertThat(summary.getMaxTime_imo()).isEqualTo(2222222);
+    assertThat(summary.getAvgTime()).isEqualTo("0000-00-01 01:20:00");
+  }
+
+  @Test
+  void anEmptyEndTimeIsNoEndTime() {
+    readmeShips();
+    ship("Foxtrot", 6666666, 2, "2016-04-01 08:00", ""); // empty CSV cell
+
+    ShipInPort summary =
+        controller.findShipsInPortSummary(2, "2016-01-01 12:00", "2017-01-04 20:55");
+
+    assertThat(summary.getUnique()).isEqualTo(4);
+    assertThat(summary.getMinTime()).isEqualTo("0000-00-00 06:00:00");
+    assertThat(summary.getMinTime_imo()).isEqualTo(3333333);
+    assertThat(summary.getMaxTime_imo()).isEqualTo(2222222);
+    assertThat(summary.getAvgTime()).isEqualTo("0000-00-01 01:20:00");
+  }
+
+  @Test
   void summaryOfAnEmptyWindowHasNoShips() {
     readmeShips();
 

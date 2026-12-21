@@ -144,6 +144,9 @@ names the ships with the shortest and the longest stay:
 {"unique":3,"minTime":"0000-00-00 06:00:00","maxTime":"0000-00-02 00:00:00","avgTime":"0000-00-01 01:20:00","minTime_imo":3333333,"maxTime_imo":2222222}
 ```
 
+A ship without an end time (still in port, or an empty `time_finished` cell) counts in `unique` but not in the
+stay times.
+
 ### Configuration
 
 | Variable | Default |
@@ -185,11 +188,11 @@ local-development default only. `docker compose down -v` removes the container a
 ./mvnw verify
 ```
 
-36 JUnit 5 tests. 33 run on in-memory H2 in PostgreSQL mode (no Docker needed): storage service including
+38 JUnit 5 tests. 33 run on in-memory H2 in PostgreSQL mode (no Docker needed): storage service including
 path-traversal attempts, upload and download controller, ship REST API, date and CSV helpers, the ships-in-port
 query, and the application context.
 
-The other 3 test the PostgreSQL-only summary query (`/port/{id}/{start}/{end}`) on a real PostgreSQL and are skipped
+The other 5 test the PostgreSQL-only summary query (`/port/{id}/{start}/{end}`) on a real PostgreSQL and are skipped
 unless `TEST_POSTGRES_URL` is set. Point it at a throwaway database (the tests create and drop the table `ship`):
 
 ```bash
