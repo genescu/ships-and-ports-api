@@ -23,3 +23,7 @@
 /nbdist/
 /.nb-gradle/
 /build/
+
+### Local data ###
+upload-dir/
+.env
