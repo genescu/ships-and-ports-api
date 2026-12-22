@@ -5,6 +5,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.shipsandports.controller.ShipController;
 import dev.shipsandports.entity.ShipEntity;
 import dev.shipsandports.entity.ShipInPort;
+import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -16,7 +18,7 @@ import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 
 /**
- * The native summary query on a real PostgreSQL (H2 cannot run it). Runs only when
+ * The native queries on a real PostgreSQL (H2 cannot run the summary query). Runs only when
  * TEST_POSTGRES_URL is set, e.g. jdbc:postgresql://localhost:5432/ships_test, with
  * TEST_POSTGRES_USERNAME (default postgres) and TEST_POSTGRES_PASSWORD; otherwise it is skipped.
  * Use a throwaway database: the test creates and drops the table ship.
@@ -130,5 +132,27 @@ class ShipRepositoryPostgresTest {
     assertThat(summary.getMinTime_imo()).isNull();
     assertThat(summary.getMaxTime_imo()).isNull();
     assertThat(summary.getAvgTime()).isNull();
+  }
+
+  @Test
+  void aShipWithoutAnEndTimeIsStillInPort() {
+    ship("Alpha", 1111111, 2, "2016-01-04 10:00", "2016-01-05 08:00");
+    ship("Echo", 5555555, 2, "2016-01-03 08:00", null); // no end time yet
+    ship("Late", 7777777, 2, "2016-01-05 08:00", null); // arrives after the date
+
+    List<Map<String, Object>> rows = repository.queryShipsInPortByDate(2, "2016-01-04 12:00");
+
+    assertThat(rows).extracting(row -> row.get("imo")).containsExactlyInAnyOrder(1111111, 5555555);
+  }
+
+  @Test
+  void anEmptyEndTimeIsStillInPort() {
+    ship("Foxtrot", 6666666, 2, "2016-01-03 08:00", ""); // empty CSV cell
+    ship("Golf", 8888888, 2, "2016-01-03 08:00", " "); // blank CSV cell
+    ship("Gone", 9999999, 2, "2016-01-01 08:00", "2016-01-02 08:00"); // left before the date
+
+    List<Map<String, Object>> rows = repository.queryShipsInPortByDate(2, "2016-01-04 12:00");
+
+    assertThat(rows).extracting(row -> row.get("imo")).containsExactlyInAnyOrder(6666666, 8888888);
   }
 }

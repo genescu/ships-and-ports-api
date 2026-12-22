@@ -9,9 +9,16 @@ import org.springframework.stereotype.Repository;
 
 @Repository
 public interface ShipRepository extends CrudRepository<ShipEntity, Long> {
+  /**
+   * The ships in the port at the given moment: arrived at or before it, and left at or after it. A
+   * ship without an end time (still in port, or an empty CSV cell) has not left: NULLIF turns an
+   * empty end time into NULL, the same as in the summary query.
+   */
   @Query(
       value =
-          "SELECT  CAST (id AS INTEGER) as id , name, CAST (imo AS INTEGER) as imo, length, time_started FROM ship s WHERE port_id = ?1  AND ?2 BETWEEN s.time_started AND s.time_finished",
+          "SELECT  CAST (id AS INTEGER) as id , name, CAST (imo AS INTEGER) as imo, length, time_started FROM ship s "
+              + "WHERE port_id = ?1 AND s.time_started <= ?2 "
+              + "AND (NULLIF(TRIM(s.time_finished), '') IS NULL OR ?2 <= s.time_finished)",
       nativeQuery = true)
   List<Map<String, Object>> queryShipsInPortByDate(long port_id, String dateTime);
 

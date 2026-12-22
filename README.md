@@ -32,7 +32,8 @@ $ curl "http://localhost:8090/port/2/04.01.2016%2012:00"
 ## What it does
 
 - **CSV import** — through an upload page (`/upload`); columns in any order, header row required.
-- **Ships in port** — which ships were in a port at a given moment: `GET /port/{id}/{time}`.
+- **Ships in port** — which ships were in a port at a given moment, including ships still in port (no end time):
+  `GET /port/{id}/{time}`.
 - **Port summary** — for a time window: distinct ships, average, shortest and longest stay with the IMO numbers:
   `GET /port/{id}/{start}/{end}` (native PostgreSQL query).
 - **Ship CRUD** — `GET/POST /ships`, `GET/PUT/DELETE /ships/{id}`, and the ship table through Spring Data REST under
@@ -145,7 +146,7 @@ names the ships with the shortest and the longest stay:
 ```
 
 A ship without an end time (still in port, or an empty `time_finished` cell) counts in `unique` but not in the
-stay times.
+stay times. In `GET /port/{id}/{time}` such a ship is listed for every moment from its arrival on.
 
 ### Configuration
 
