@@ -29,13 +29,13 @@ cleanup() {
 }
 trap cleanup EXIT
 
-"${bin}initdb" -D "$work/data" -U postgres -A scram-sha-256 --pwfile=<(printf '%s\n' "$password") -E UTF8 > /dev/null
+"${bin}initdb" -D "$work/data" -U demo_user -A scram-sha-256 --pwfile=<(printf '%s\n' "$password") -E UTF8 > /dev/null
 "${bin}pg_ctl" -D "$work/data" -o "-p $port -k $work -c listen_addresses=127.0.0.1" -l "$work/postgres.log" -w start \
     > /dev/null
-PGPASSWORD="$password" "${bin}createdb" -h 127.0.0.1 -p "$port" -U postgres ships_test
+PGPASSWORD="$password" "${bin}createdb" -h 127.0.0.1 -p "$port" -U demo_user ships_test
 
 cd "$root"
 TEST_POSTGRES_URL="jdbc:postgresql://127.0.0.1:$port/ships_test" \
-    TEST_POSTGRES_USERNAME=postgres \
+    TEST_POSTGRES_USERNAME=demo_user \
     TEST_POSTGRES_PASSWORD="$password" \
     ./mvnw -B verify "$@"

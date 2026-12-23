@@ -114,8 +114,9 @@ Without a database server (in-memory H2, data lost on restart):
 Or with PostgreSQL in Docker:
 
 ```bash
-docker compose up -d                 # PostgreSQL 17 on 127.0.0.1:5432
-export DB_PASSWORD=docker            # local-dev default from docker-compose.yml
+cp .env.example .env                 # example values: demo_user / demo_password, database demo_ships
+docker compose up -d                 # PostgreSQL 17 on 127.0.0.1:5432, reads .env
+set -a; . ./.env; set +a             # the application reads DB_URL, DB_USERNAME, DB_PASSWORD
 ./mvnw spring-boot:run
 ```
 
@@ -153,11 +154,14 @@ stay times. In `GET /port/{id}/{time}` such a ship is listed for every moment fr
 
 | Variable | Default |
 |----------|---------|
-| `DB_URL` | `jdbc:postgresql://localhost:5432/postgres` |
-| `DB_USERNAME` | `postgres` |
-| `DB_PASSWORD` | none, must be set |
+| `DB_URL` | `jdbc:postgresql://localhost:5432/demo_ships` |
+| `DB_USERNAME` | `demo_user` |
+| `DB_PASSWORD` | none, must be set (`demo_password` in `.env.example`) |
 
 Uploads go to `upload-dir/` (`storage.location`), emptied on every start.
+
+`demo_user`, `demo_password` and `demo_ships` are example values; the application only uses what is set in the
+environment (or in `.env` for Docker Compose).
 
 ---
 
@@ -165,10 +169,10 @@ Uploads go to `upload-dir/` (`storage.location`), emptied on every start.
 
 | Service | Image | Port | Credentials |
 |---------|-------|------|-------------|
-| `postgres` | `postgres:17` | `127.0.0.1:5432` | user `${DB_USERNAME:-postgres}`, password `${DB_PASSWORD:-docker}`, database `postgres` |
+| `postgres` | `postgres:17` | `127.0.0.1:5432` | user `${DB_USERNAME:-demo_user}`, password `${DB_PASSWORD:-demo_password}`, database `${DB_NAME:-demo_ships}` |
 
-Data is kept in the named volume `postgres-data`; a health check runs `pg_isready`. The password `docker` is a
-local-development default only. `docker compose down -v` removes the container and the data.
+Data is kept in the named volume `postgres-data`; a health check runs `pg_isready`. `demo_user` /
+`demo_password` are example values for local development only. `docker compose down -v` removes the container and the data.
 
 ---
 
@@ -200,11 +204,11 @@ drop the table `ship`):
 
 ```bash
 TEST_POSTGRES_URL=jdbc:postgresql://localhost:5432/ships_test \
-TEST_POSTGRES_USERNAME=postgres TEST_POSTGRES_PASSWORD=docker ./mvnw verify
+TEST_POSTGRES_USERNAME=demo_user TEST_POSTGRES_PASSWORD=demo_password ./mvnw verify
 ```
 
 With the Docker setup above, create the database first:
-`docker compose exec postgres createdb -U postgres ships_test`. Without Docker, `bash scripts/test-with-postgres.sh`
+`docker compose exec postgres createdb -U demo_user ships_test`. Without Docker, `bash scripts/test-with-postgres.sh`
 starts a throwaway cluster from a local PostgreSQL installation (`initdb`, `pg_ctl`; set `PG_BIN` if they are not on
 `PATH`), runs `./mvnw verify` against it and removes it again. No static-analysis or style tool is configured in
 the build yet.

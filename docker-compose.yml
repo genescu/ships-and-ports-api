@@ -1,18 +1,18 @@
-# Local development database only. The password default below is a well-known
-# local-dev value, not a secret; set DB_PASSWORD to use another one.
+# Local development database only. demo_user / demo_password below are example values, not a secret; set
+# DB_USERNAME and DB_PASSWORD (for example in a local .env file, see .env.example) to use your own.
 services:
   postgres:
     image: postgres:17
     environment:
-      POSTGRES_DB: postgres
-      POSTGRES_USER: ${DB_USERNAME:-postgres}
-      POSTGRES_PASSWORD: ${DB_PASSWORD:-docker}
+      POSTGRES_DB: ${DB_NAME:-demo_ships}
+      POSTGRES_USER: ${DB_USERNAME:-demo_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-demo_password}
     ports:
       - "127.0.0.1:5432:5432"
     volumes:
       - postgres-data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U postgres"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 3s
       retries: 10

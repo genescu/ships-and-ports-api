@@ -20,7 +20,7 @@ import org.springframework.test.context.DynamicPropertySource;
 /**
  * The native queries on a real PostgreSQL (H2 cannot run the summary query). Runs only when
  * TEST_POSTGRES_URL is set, e.g. jdbc:postgresql://localhost:5432/ships_test, with
- * TEST_POSTGRES_USERNAME (default postgres) and TEST_POSTGRES_PASSWORD; otherwise it is skipped.
+ * TEST_POSTGRES_USERNAME (default demo_user) and TEST_POSTGRES_PASSWORD; otherwise it is skipped.
  * Use a throwaway database: the test creates and drops the table ship.
  */
 @DataJpaTest
@@ -35,7 +35,7 @@ class ShipRepositoryPostgresTest {
     registry.add("spring.datasource.url", () -> System.getenv("TEST_POSTGRES_URL"));
     registry.add(
         "spring.datasource.username",
-        () -> System.getenv().getOrDefault("TEST_POSTGRES_USERNAME", "postgres"));
+        () -> System.getenv().getOrDefault("TEST_POSTGRES_USERNAME", "demo_user"));
     registry.add(
         "spring.datasource.password",
         () -> System.getenv().getOrDefault("TEST_POSTGRES_PASSWORD", ""));
