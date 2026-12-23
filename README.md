@@ -67,6 +67,7 @@ ships-and-ports-api/
 ├── docker-compose.yml                  # Local PostgreSQL 17
 ├── mvnw, mvnw.cmd                      # Maven Wrapper scripts
 ├── pom.xml                             # Spring Boot parent 3.5.16, dependencies
+├── scripts/test-with-postgres.sh       # Tests against a throwaway local PostgreSQL (no Docker)
 └── src/
     ├── main/java/dev/shipsandports/
     │   ├── Application.java            # Entry point
@@ -189,12 +190,13 @@ local-development default only. `docker compose down -v` removes the container a
 ./mvnw verify
 ```
 
-38 JUnit 5 tests. 33 run on in-memory H2 in PostgreSQL mode (no Docker needed): storage service including
+42 JUnit 5 tests. 35 run on in-memory H2 in PostgreSQL mode (no Docker needed): storage service including
 path-traversal attempts, upload and download controller, ship REST API, date and CSV helpers, the ships-in-port
 query, and the application context.
 
-The other 5 test the PostgreSQL-only summary query (`/port/{id}/{start}/{end}`) on a real PostgreSQL and are skipped
-unless `TEST_POSTGRES_URL` is set. Point it at a throwaway database (the tests create and drop the table `ship`):
+The other 7 test the PostgreSQL-only summary query (`/port/{id}/{start}/{end}`) and the ships-in-port query on a real
+PostgreSQL and are skipped unless `TEST_POSTGRES_URL` is set. Point it at a throwaway database (the tests create and
+drop the table `ship`):
 
 ```bash
 TEST_POSTGRES_URL=jdbc:postgresql://localhost:5432/ships_test \
@@ -202,7 +204,9 @@ TEST_POSTGRES_USERNAME=postgres TEST_POSTGRES_PASSWORD=docker ./mvnw verify
 ```
 
 With the Docker setup above, create the database first:
-`docker compose exec postgres createdb -U postgres ships_test`. No static-analysis or style tool is configured in
+`docker compose exec postgres createdb -U postgres ships_test`. Without Docker, `bash scripts/test-with-postgres.sh`
+starts a throwaway cluster from a local PostgreSQL installation (`initdb`, `pg_ctl`; set `PG_BIN` if they are not on
+`PATH`), runs `./mvnw verify` against it and removes it again. No static-analysis or style tool is configured in
 the build yet.
 
 ---
